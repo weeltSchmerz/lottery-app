@@ -1,23 +1,16 @@
-// widgets/number_ball.dart
-// Reusable circular number display — used on Home and Results screens
-//
-// Variants:
-//   isGold  = true  → orange/gold filled ball (selected numbers)
-//   isGold  = false → blue filled ball (winning numbers)
-//   isOutline= true  → white with grey border (unmatched user numbers)
 
 import 'package:flutter/material.dart';
 
 class NumberBall extends StatelessWidget {
   final int number;
 
-  /// Gold/orange fill (selected or matched user numbers)
+  
   final bool isGold;
 
-  /// Grey-outline style (unmatched user numbers on Result screen)
+  
   final bool isOutline;
 
-  /// Diameter of the ball in logical pixels
+  
   final double size;
 
   const NumberBall({
@@ -30,12 +23,12 @@ class NumberBall extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Determine colours based on variant
+    
     final Color bgColor = isOutline
         ? Colors.white
         : isGold
-            ? const Color(0xFFFFC107) // Gold / amber
-            : const Color(0xFF1565C0); // Blue
+            ? const Color(0xFFFFC107) 
+            : const Color(0xFF1565C0); 
 
     final Color textColor = isOutline ? Colors.black54 : Colors.white;
 
