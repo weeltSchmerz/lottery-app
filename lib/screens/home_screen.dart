@@ -188,7 +188,7 @@ class _HomeScreenState extends State<HomeScreen> {
               final selected = game.isSelected(number);
 
               return GestureDetector(
-                // ✅ UX LIMIT FIX
+                
                 onTap: () {
                   if (selected ||
                       game.selectedNumbers.length <

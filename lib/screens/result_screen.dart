@@ -8,7 +8,12 @@ class ResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final game = context.read<GameProvider>(); // ✅ optimized
+    final game = context.read<GameProvider>();
+
+    // ✅ safe: apply winnings ONCE after build
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      game.applyWinnings();
+    });
 
     final winning = [...game.winningNumbers]..sort();
     final selected = [...game.selectedNumbers]..sort();
@@ -36,8 +41,13 @@ class ResultScreen extends StatelessWidget {
             const Divider(),
             const SizedBox(height: 10),
 
-            _buildSectionTitle('Winning Numbers'),
+            const Text(
+              'Winning Numbers',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+
             const SizedBox(height: 14),
+
             _buildNumberRow(winning),
 
             const SizedBox(height: 10),
@@ -51,7 +61,11 @@ class ResultScreen extends StatelessWidget {
             const Divider(),
             const SizedBox(height: 24),
 
-            _buildSectionTitle('Your Numbers'),
+            const Text(
+              'Your Numbers',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+
             const SizedBox(height: 14),
 
             _buildNumberRow(
@@ -59,32 +73,44 @@ class ResultScreen extends StatelessWidget {
               highlightSet: matchSet,
             ),
 
-            const SizedBox(height: 10),
+            const SizedBox(height: 30),
             const Divider(),
 
-            const SizedBox(height: 30),
+            _buildResultBadge(game.isWinner),
 
-            
-            Selector<GameProvider, bool>(
-              selector: (_, g) => g.isWinner,
-              builder: (_, won, _) {
-                return Column(
-                  children: [
-                    _buildResultBadge(won),
-                    const SizedBox(height: 12),
-                    Text(
-                      won
-                          ? 'Congratulations! You Win!'
-                          : 'Better luck next time!',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: won ? Colors.green : Colors.red,
-                      ),
-                    ),
-                  ],
-                );
-              },
+            //const Divider(),
+            const SizedBox(height: 12),
+
+            Text(
+              game.isWinner
+                  ? 'Congratulations! You Win!'
+                  : 'Better luck next time!',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: game.isWinner ? Colors.green : Colors.red,
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            Text(
+              'Matches: ${game.matchCount}',
+              style: const TextStyle(fontSize: 16),
+            ),
+
+            const SizedBox(height: 8),
+
+            Text(
+              game.prizeAmount > 0
+                  ? 'You won \$${game.prizeAmount}!'
+                  : 'No prize this time',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color:
+                    game.prizeAmount > 0 ? Colors.green : Colors.grey,
+              ),
             ),
 
             const SizedBox(height: 30),
@@ -94,21 +120,19 @@ class ResultScreen extends StatelessWidget {
               height: 50,
               child: ElevatedButton(
 
-
                 style: ElevatedButton.styleFrom(
               backgroundColor: Colors.blueAccent,
               foregroundColor: Colors.white,
               textStyle: const TextStyle(
                 color: Colors.white,
-                fontSize: 15,
+                fontSize: 20,
                 fontStyle: FontStyle.normal,
               ),
               
             ),
-
                 onPressed: () {
                   context.read<GameProvider>().resetGame();
-                  Navigator.pop(context); // ✅ clean navigation
+                  Navigator.pop(context);
                 },
                 child: const Text('Play Again'),
               ),
@@ -119,26 +143,15 @@ class ResultScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionTitle(String text) {
-    return Text(
-      text,
-      style: const TextStyle(
-        fontWeight: FontWeight.bold,
-        fontSize: 17,
-      ),
-    );
-  }
-
-  
-  Widget _buildNumberRow(
-    List<int> numbers, {
-    Set<int>? highlightSet,
-  }) {
+  // ── FIXED: Wrap instead of Row (no overflow)
+  Widget _buildNumberRow(List<int> numbers, {Set<int>? highlightSet}) {
     return Wrap(
       alignment: WrapAlignment.center,
       spacing: 8,
+      runSpacing: 8,
       children: numbers.map((n) {
-        final matched = highlightSet != null && highlightSet.contains(n);
+        final matched =
+            highlightSet != null && highlightSet.contains(n);
 
         return NumberBall(
           number: n,
