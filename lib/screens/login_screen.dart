@@ -176,7 +176,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     width: 220,
                     child: _buildOutlineButton(
                       label: 'Continue as Guest',
-                      onTap: _goHome,
+                      onTap: _continueAsGuest,
                     ),
                   ),
 
@@ -314,6 +314,12 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  void _continueAsGuest() {
+  Navigator.pushReplacement(
+    context,
+    MaterialPageRoute(builder: (_) => const HomeScreen()),
+  );
+}
 
 
   
